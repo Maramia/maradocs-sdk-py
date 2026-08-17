@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "maradocs-sdk-py"
+version = "0.2.0"
+description = "Python SDK for the MaraDocs API (https://maradocs.io)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+requires-python = ">=3.10"
+authors = [{ name = "Maramia GmbH" }]
+keywords = ["maradocs", "api", "sdk", "pdf", "ocr", "document"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Typing :: Typed",
+]
+dependencies = [
+    "pydantic>=2.10,<3",
+    "httpx>=0.27,<1",
+]
+
+[project.urls]
+Homepage = "https://maradocs.io"
+Repository = "https://github.com/maramia/maradocs-sdk-py"
+Issues = "https://github.com/maramia/maradocs-sdk-py/issues"
+Documentation = "https://api.maradocs.io"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/maradocs"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"AGENTS.md" = "maradocs/AGENTS.md"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/maradocs", "README.md", "LICENSE.md", "CHANGELOG.md", "AGENTS.md"]
+
+[project.optional-dependencies]
+dev = [
+    "ruff>=0.8",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
