@@ -16,6 +16,8 @@ from maradocs.models.img import (
     ImgRotateResponse,
     ImgThumbnailRequest,
     ImgThumbnailResponse,
+    ImgToDocumentRequest,
+    ImgToDocumentResponse,
     ImgToJpegRequest,
     ImgToJpegResponse,
     ImgToPdfRequest,
@@ -127,6 +129,27 @@ class ImgEp:
             self._t, "/img/ocr/to/pdf", req, "/img/ocr/to/pdf/%s", ImgOcrToPdfResponse, request_options
         )
 
+    def to_document(
+        self, req: ImgToDocumentRequest, request_options: RequestOptions | None = None
+    ) -> ImgToDocumentResponse:
+        """Convert an image to a structured document (OCR, layout, tables).
+
+        Export it with `document.to_markdown()`, `to_text()` or `to_docling()`.
+        The image must be upright, otherwise the reading order can be wrong, without a warning. If
+        the orientation is unknown, call `img.orientation()` first and convert its
+        `rotated_img_handle`.
+
+        Experimental: may change in any release.
+        """
+        return post_poll_sync(
+            self._t,
+            "/img/to/document",
+            req,
+            "/img/to/document/%s",
+            ImgToDocumentResponse,
+            request_options,
+        )
+
 
 class AsyncImgEp:
     def __init__(self, transport: AsyncTransport) -> None:
@@ -224,4 +247,25 @@ class AsyncImgEp:
     ) -> ImgOcrToPdfResponse:
         return await post_poll_async(
             self._t, "/img/ocr/to/pdf", req, "/img/ocr/to/pdf/%s", ImgOcrToPdfResponse, request_options
+        )
+
+    async def to_document(
+        self, req: ImgToDocumentRequest, request_options: RequestOptions | None = None
+    ) -> ImgToDocumentResponse:
+        """Convert an image to a structured document (OCR, layout, tables).
+
+        Export it with `document.to_markdown()`, `to_text()` or `to_docling()`.
+        The image must be upright, otherwise the reading order can be wrong, without a warning. If
+        the orientation is unknown, call `img.orientation()` first and convert its
+        `rotated_img_handle`.
+
+        Experimental: may change in any release.
+        """
+        return await post_poll_async(
+            self._t,
+            "/img/to/document",
+            req,
+            "/img/to/document/%s",
+            ImgToDocumentResponse,
+            request_options,
         )

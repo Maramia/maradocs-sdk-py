@@ -15,7 +15,7 @@ pip install maradocs-sdk-py
 | Sync | Async | Auth | Use |
 |------|-------|------|-----|
 | `MaraDocsServer` | `AsyncMaraDocsServer` | Account secret key | Account, workspace, and webview management. Server-side only. |
-| `MaraDocsClient` | `AsyncMaraDocsClient` | Workspace secret | Document processing (`data`, `img`, `pdf`, `html`, `email`, `audio`, `video`, `flow`, `healthcheck`, `info`). |
+| `MaraDocsClient` | `AsyncMaraDocsClient` | Workspace secret | Document processing (`data`, `img`, `pdf`, `html`, `email`, `document` (experimental), `audio`, `video`, `flow`, `healthcheck`, `info`). |
 
 Both variants expose the same public surface. Never embed the account secret in client-side code. Create a workspace with `MaraDocsServer` and pass `workspace_secret` to `MaraDocsClient`.
 
@@ -56,5 +56,7 @@ Use `ok_pdf`, `ok_img`, `ok_html`, `ok_email`, `ok_video`, `ok_audio` from `mara
 - Methods and fields are snake_case (`ocr_to_pdf`, `create_upload`, `workspace_secret`).
 - Per-request timeout on poll-based methods: `request_options=RequestOptions(timeout_ms=…)`.
 - `create_upload` / `create_download_*` mint **proxy-only** URLs for unauthenticated third parties. `upload` / `download_*` are first-party (SSE-C).
-- SDK errors subclass `MaraDocsError` (`ApiErrorException`, `ValidationErrorException`, `ValidationVirusException`, `PollTimeoutError`, `TransferError`). HTTP: 400 bad request, 402 insufficient credits, 422 validation, 500 internal.
+- An attached email is one attachment with its own handle and attachments. Use `collect_pdf_handles` / `collect_img_handles` to read the whole tree.
+- `to_document` and `client.document` are experimental. Sources must be upright, and exported text is untrusted input (it can contain text that is hidden in the source).
+- SDK errors subclass `MaraDocsError` (`ApiErrorException`, `ValidationErrorException`, `ValidationVirusException`, `PollTimeoutError`, `TransferError`). HTTP: 400 bad request, 402 insufficient credits, 422 validation, 500 internal, 503 task failed (code 1, refunded, retry may succeed).
 - Upload and flow helpers accept a `pathlib.Path` (name and size inferred) or a binary stream (`name=` required; `size=` inferred when the stream is seekable).

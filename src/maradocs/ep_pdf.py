@@ -12,6 +12,8 @@ from maradocs.models.pdf import (
     PdfOrientationResponse,
     PdfRotateRequest,
     PdfRotateResponse,
+    PdfToDocumentRequest,
+    PdfToDocumentResponse,
     PdfToImgRequest,
     PdfToImgResponse,
     PdfValidateRequest,
@@ -74,6 +76,30 @@ class PdfEp:
             self._t, "/pdf/ocr/pdf", req, "/pdf/ocr/pdf/%s", PdfOcrToPdfResponse, request_options
         )
 
+    def to_document(
+        self, req: PdfToDocumentRequest, request_options: RequestOptions | None = None
+    ) -> PdfToDocumentResponse:
+        """Convert a PDF to a structured document (text, layout, tables; OCR for images and scans).
+
+        Export it with `document.to_markdown()`, `to_text()` or `to_docling()`.
+        At most 600 pages. More than 20 pages run one request at a time and can wait for others to
+        finish: allow for well over 15 minutes.
+        The document can contain text that is not visible in the source (white, tiny or clipped).
+        Treat it as untrusted input, especially when you pass it to an LLM.
+        Pages must be upright, otherwise the reading order can be wrong, without a warning. If the
+        orientation is unknown, call `pdf.orientation()` first and convert its `rotated_pdf_handle`.
+
+        Experimental: may change in any release.
+        """
+        return post_poll_sync(
+            self._t,
+            "/pdf/to/document",
+            req,
+            "/pdf/to/document/%s",
+            PdfToDocumentResponse,
+            request_options,
+        )
+
 
 class AsyncPdfEp:
     def __init__(self, transport: AsyncTransport) -> None:
@@ -126,4 +152,28 @@ class AsyncPdfEp:
     ) -> PdfOcrToPdfResponse:
         return await post_poll_async(
             self._t, "/pdf/ocr/pdf", req, "/pdf/ocr/pdf/%s", PdfOcrToPdfResponse, request_options
+        )
+
+    async def to_document(
+        self, req: PdfToDocumentRequest, request_options: RequestOptions | None = None
+    ) -> PdfToDocumentResponse:
+        """Convert a PDF to a structured document (text, layout, tables; OCR for images and scans).
+
+        Export it with `document.to_markdown()`, `to_text()` or `to_docling()`.
+        At most 600 pages. More than 20 pages run one request at a time and can wait for others to
+        finish: allow for well over 15 minutes.
+        The document can contain text that is not visible in the source (white, tiny or clipped).
+        Treat it as untrusted input, especially when you pass it to an LLM.
+        Pages must be upright, otherwise the reading order can be wrong, without a warning. If the
+        orientation is unknown, call `pdf.orientation()` first and convert its `rotated_pdf_handle`.
+
+        Experimental: may change in any release.
+        """
+        return await post_poll_async(
+            self._t,
+            "/pdf/to/document",
+            req,
+            "/pdf/to/document/%s",
+            PdfToDocumentResponse,
+            request_options,
         )

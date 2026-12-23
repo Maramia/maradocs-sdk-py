@@ -68,7 +68,7 @@ asyncio.run(main())
 
 ## API surface
 
-- **`MaraDocsClient` / `AsyncMaraDocsClient`** — workspace operations: `data`, `img`, `pdf`, `html`, `email`, `audio`, `video`, `flow`, `healthcheck`, and `info` (`WorkspaceInfo`).
+- **`MaraDocsClient` / `AsyncMaraDocsClient`** — workspace operations: `data`, `img`, `pdf`, `html`, `email`, `document` (experimental), `audio`, `video`, `flow`, `healthcheck`, and `info` (`WorkspaceInfo`).
 - **`MaraDocsServer` / `AsyncMaraDocsServer`** — account operations: `account`, `workspace`, `webview`, `healthcheck`.
 
 Pydantic models live under `maradocs.models` (e.g. `from maradocs.models.pdf import ok_pdf`).
@@ -94,6 +94,44 @@ client.pdf.validate(req, request_options=RequestOptions(timeout_ms=120_000))
 ```
 
 SDK errors subclass `MaraDocsError` (`ApiErrorException`, `ValidationErrorException`, `ValidationVirusException`, `PollTimeoutError`, `TransferError`).
+
+HTTP status 503 (`TASK_FAILED`, code 1) means a task failed for a reason that is not yours: its credits are refunded and a retry may succeed.
+
+## Structured documents (experimental)
+
+May change in any release. Converts a source to a structured document (layout, reading order, tables; OCR for images and scans) and exports it.
+
+| Method | Description |
+|--------|-------------|
+| `pdf.to_document` | Convert a PDF (up to 600 pages) |
+| `img.to_document` | Convert an image |
+| `email.to_document` | Convert an email; each PDF, image and attached email becomes its own document |
+| `document.to_markdown` | Export as Markdown |
+| `document.to_text` | Export as plain text |
+| `document.to_docling` | Export as Docling JSON (`DoclingDocument`) |
+
+```python
+from maradocs.models.data import DataDownloadMarkdownRequest
+from maradocs.models.document import DocumentToMarkdownRequest
+from maradocs.models.pdf import PdfToDocumentRequest
+
+doc = client.pdf.to_document(PdfToDocumentRequest(pdf_handle=pdf_handle))
+md = client.document.to_markdown(
+    DocumentToMarkdownRequest(document_handle=doc.document_handle)
+)
+markdown = client.data.download_markdown(
+    DataDownloadMarkdownRequest(markdown_handle=md.markdown_handle)
+).decode()
+```
+
+- `options=DocumentConversionOptions(ocr="auto" | "force" | "off")` controls OCR. `auto` (default) uses the text layer and OCRs images and scanned pages.
+- Conversions of more than 20 pages run one at a time and can wait for others to finish: allow for well over 15 minutes.
+- **Orientation:** pages must be upright. Text on sideways or upside-down pages is recognized, but its reading order can be wrong, without a warning. If the orientation is unknown, call `pdf.orientation` or `img.orientation` first and convert the `rotated_pdf_handle` or `rotated_img_handle` it returns. For emails, set `attachments=False` and convert the attachments separately.
+- **Hidden text:** a document can contain text that is not visible in the source (white, tiny or clipped text in a PDF). Treat it as untrusted input, especially when you pass it to an LLM: hidden text can carry prompt injections.
+
+## Attached emails
+
+An attached email (`.eml` or `.msg`) is one attachment with its own email handle and attachments, up to depth 3. Use `collect_pdf_handles`, `collect_img_handles`, `collect_email_handles` and `collect_unvalidated_file_handles` (`maradocs.models.email`) to collect the files of the whole tree.
 
 ## Development
 

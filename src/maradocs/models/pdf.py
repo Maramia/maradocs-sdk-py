@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 from maradocs.errors import ValidationErrorException, ValidationVirusException
+from maradocs.models.document import DocumentConversionOptions, DocumentConversionResponse
 from maradocs.models.misc import ImgHandle, PdfHandle, PdfImgColor, UnvalidatedFileHandle
 
 
@@ -83,6 +86,11 @@ class PdfRotateResponse(BaseModel):
     pdf_handle: PdfHandle
 
 
+PdfPageNormalization = Literal["none", "a4"]
+"""`a4` fits every page onto DIN A4 (portrait or landscape by aspect ratio): larger pages are scaled
+down, smaller pages are centered on a white A4 page."""
+
+
 class PdfOptimizeRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -90,6 +98,7 @@ class PdfOptimizeRequest(BaseModel):
     image_dpi: int | None = None
     image_quality: int | None = None
     image_color: PdfImgColor | None = None
+    page_size: PdfPageNormalization | None = None
 
 
 class PdfOptimizeResponse(BaseModel):
@@ -116,6 +125,8 @@ class PdfOrientationRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     pdf_handle: PdfHandle
+    rotate_non_document_pages: bool | None = None
+    """Also upright pages that are not documents (for example photos) from scene content."""
 
 
 class PdfOrientationResponse(BaseModel):
@@ -135,3 +146,14 @@ class PdfOcrToPdfResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     pdf_handle: PdfHandle
+
+
+class PdfToDocumentRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    pdf_handle: PdfHandle
+    options: DocumentConversionOptions | None = None
+
+
+class PdfToDocumentResponse(DocumentConversionResponse):
+    pass

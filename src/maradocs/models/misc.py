@@ -78,6 +78,47 @@ class HtmlHandle(BaseModel):
     file_handle: FileHandle
 
 
+class DocumentHandle(BaseModel):
+    """Structured document (experimental).
+
+    The stored format is internal and may change: treat the handle as opaque and export it with
+    `document.to_markdown()`, `to_text()` or `to_docling()`. `pages` is 0 for an email body.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    signed_hash: str
+    file_handle: FileHandle
+    pages: int
+
+
+class DoclingHandle(BaseModel):
+    """Docling JSON file (DoclingDocument, experimental)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    signed_hash: str
+    file_handle: FileHandle
+
+
+class MarkdownHandle(BaseModel):
+    """Markdown file (UTF-8, experimental)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    signed_hash: str
+    file_handle: FileHandle
+
+
+class TextHandle(BaseModel):
+    """Plain text file (UTF-8, experimental)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    signed_hash: str
+    file_handle: FileHandle
+
+
 class AudioMetadata(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
@@ -165,6 +206,10 @@ class OcrImgOptions(BaseModel):
     """Client-only options for Flow.ocr_img (not part of API JSON)."""
 
     extract_document: bool | None = None
+    orient: bool | None = None
+    """Upright images before PDF conversion. Document crops are corrected from their text. Images
+    without a crop are corrected from their text if they are documents, otherwise from scene
+    content, in 90° steps. None means True."""
     pdf_options: ImgToPdfOptions | None = None
     timeout_ms: int | None = None
 

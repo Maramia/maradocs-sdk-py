@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict
 
 from maradocs.errors import ValidationErrorException, ValidationVirusException
+from maradocs.models.document import DocumentConversionOptions, DocumentConversionResponse
 from maradocs.models.misc import (
     ImgHandle,
     ImgToPdfOptions,
@@ -51,10 +54,16 @@ def ok_img(v: ImgValidateResponse) -> ImgHandle:
             raise ValidationErrorException("unknown validation response type")
 
 
+ImgDocType = Literal["auto", "document", "non_document"]
+"""`auto` detects whether the image is a document, `document` uses text-based orientation only,
+`non_document` uses scene orientation only."""
+
+
 class ImgOrientationRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     img_handle: ImgHandle
+    doc_type: ImgDocType | None = None
 
 
 class ImgOrientationResponse(BaseModel):
@@ -62,6 +71,7 @@ class ImgOrientationResponse(BaseModel):
 
     rotated_img_handle: ImgHandle
     orientation: int
+    """Applied correction: 90 means the image was rotated 270° counter-clockwise, 0 is unchanged."""
 
 
 class ImgRotateRequest(BaseModel):
@@ -185,3 +195,14 @@ class ImgOcrToPdfResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     pdf_handle: PdfHandle
+
+
+class ImgToDocumentRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    img_handle: ImgHandle
+    options: DocumentConversionOptions | None = None
+
+
+class ImgToDocumentResponse(DocumentConversionResponse):
+    pass

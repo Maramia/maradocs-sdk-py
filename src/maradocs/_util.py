@@ -8,7 +8,8 @@ from urllib.parse import quote
 
 from maradocs.request_options import RequestOptions
 
-MAX_POLL_RETRIES = 120
+# The backend waits 10 seconds per GET request, so this is up to one hour.
+MAX_POLL_RETRIES = 360
 
 
 def effective_timeout_ms(

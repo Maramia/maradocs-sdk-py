@@ -7,6 +7,8 @@ class WorkspaceCreateRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     subaccount: str | None = None
+    file_ttl: int | None = None
+    """Time-to-live of files in seconds (1 hour to 28 days). The API sets the default."""
 
 
 class WorkspaceCreateResponse(BaseModel):

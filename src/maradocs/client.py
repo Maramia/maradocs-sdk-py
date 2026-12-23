@@ -3,6 +3,7 @@ from __future__ import annotations
 from maradocs.api_url import DEFAULT_API_URL_V1
 from maradocs.decode import WorkspaceInfo, decode_workspace_info
 from maradocs.ep_data import AsyncDataEp, DataEp
+from maradocs.ep_document import AsyncDocumentEp, DocumentEp
 from maradocs.ep_healthcheck import AsyncHealthcheckEp, HealthcheckEp
 from maradocs.ep_html_email import AsyncEmailEp, AsyncHtmlEp, EmailEp, HtmlEp
 from maradocs.ep_img import AsyncImgEp, ImgEp
@@ -33,6 +34,7 @@ class MaraDocsClient:
         self.audio = AudioEp(self._transport)
         self.html = HtmlEp(self._transport)
         self.email = EmailEp(self._transport)
+        self.document = DocumentEp(self._transport)
         self.flow = Flow(self.data, self.img, self.pdf)
 
     def close(self) -> None:
@@ -66,6 +68,7 @@ class AsyncMaraDocsClient:
         self.audio = AsyncAudioEp(self._transport)
         self.html = AsyncHtmlEp(self._transport)
         self.email = AsyncEmailEp(self._transport)
+        self.document = AsyncDocumentEp(self._transport)
         self.flow = AsyncFlow(self.data, self.img, self.pdf)
 
     async def aclose(self) -> None:

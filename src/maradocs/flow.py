@@ -41,6 +41,12 @@ def _extract_documents(opt: OcrImgOptions) -> bool:
     return opt.extract_document
 
 
+def _orient(opt: OcrImgOptions) -> bool:
+    if opt.orient is None:
+        return True
+    return opt.orient
+
+
 class Flow:
     def __init__(self, data: DataEp, img: ImgEp, pdf: PdfEp) -> None:
         self._data = data
@@ -79,11 +85,18 @@ class Flow:
                 )
                 img_handles.append(ex.img_handle)
         if not img_handles:
+            if _orient(opt):
+                oriented = self._img.orientation(ImgOrientationRequest(img_handle=img_handle), ro)
+                if oriented.orientation != 0:
+                    img_handle = oriented.rotated_img_handle
             img_handles = [img_handle]
         else:
             for i, handle in enumerate(img_handles):
-                oriented = self._img.orientation(ImgOrientationRequest(img_handle=handle), ro)
-                img_handles[i] = oriented.rotated_img_handle
+                if _orient(opt):
+                    oriented = self._img.orientation(
+                        ImgOrientationRequest(img_handle=handle, doc_type="document"), ro
+                    )
+                    img_handles[i] = oriented.rotated_img_handle
                 enhanced = self._img.improve_contrast(
                     ImgImproveContrastRequest(img_handle=img_handles[i]), ro
                 )
@@ -97,8 +110,8 @@ class Flow:
         combined = self._pdf.compose(
             PdfComposeRequest(pdfs=[PdfComposePdf(pdf_handle=ph) for ph in pdf_handles]), ro
         )
-        ocr = self._pdf.ocr_to_pdf(PdfOcrToPdfRequest(pdf_handle=combined.pdf_handle), ro)
-        optimized = self._pdf.optimize(PdfOptimizeRequest(pdf_handle=ocr.pdf_handle), ro)
+        # Each image is already a searchable PDF; a second OCR would duplicate the text layer.
+        optimized = self._pdf.optimize(PdfOptimizeRequest(pdf_handle=combined.pdf_handle), ro)
         return optimized.pdf_handle
 
     def ocr_pdf(
@@ -175,13 +188,20 @@ class AsyncFlow:
                 )
                 img_handles.append(ex.img_handle)
         if not img_handles:
+            if _orient(opt):
+                oriented = await self._img.orientation(
+                    ImgOrientationRequest(img_handle=img_handle), ro
+                )
+                if oriented.orientation != 0:
+                    img_handle = oriented.rotated_img_handle
             img_handles = [img_handle]
         else:
             for i, handle in enumerate(img_handles):
-                oriented = await self._img.orientation(
-                    ImgOrientationRequest(img_handle=handle), ro
-                )
-                img_handles[i] = oriented.rotated_img_handle
+                if _orient(opt):
+                    oriented = await self._img.orientation(
+                        ImgOrientationRequest(img_handle=handle, doc_type="document"), ro
+                    )
+                    img_handles[i] = oriented.rotated_img_handle
                 enhanced = await self._img.improve_contrast(
                     ImgImproveContrastRequest(img_handle=img_handles[i]), ro
                 )
@@ -195,11 +215,9 @@ class AsyncFlow:
         combined = await self._pdf.compose(
             PdfComposeRequest(pdfs=[PdfComposePdf(pdf_handle=ph) for ph in pdf_handles]), ro
         )
-        ocr = await self._pdf.ocr_to_pdf(
-            PdfOcrToPdfRequest(pdf_handle=combined.pdf_handle), ro
-        )
+        # Each image is already a searchable PDF; a second OCR would duplicate the text layer.
         optimized = await self._pdf.optimize(
-            PdfOptimizeRequest(pdf_handle=ocr.pdf_handle), ro
+            PdfOptimizeRequest(pdf_handle=combined.pdf_handle), ro
         )
         return optimized.pdf_handle
 

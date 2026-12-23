@@ -13,10 +13,14 @@ from maradocs.errors import MaraDocsError, TransferError
 from maradocs.models.data import (
     CreateDownloadProxyResult,
     CreateUploadResult,
+    DataDownloadDoclingRequest,
+    DataDownloadDoclingResponse,
     DataDownloadFlacRequest,
     DataDownloadFlacResponse,
     DataDownloadJpegRequest,
     DataDownloadJpegResponse,
+    DataDownloadMarkdownRequest,
+    DataDownloadMarkdownResponse,
     DataDownloadMp3Request,
     DataDownloadMp3Response,
     DataDownloadMp4Request,
@@ -27,6 +31,8 @@ from maradocs.models.data import (
     DataDownloadPdfResponse,
     DataDownloadPngRequest,
     DataDownloadPngResponse,
+    DataDownloadTextRequest,
+    DataDownloadTextResponse,
     DataDownloadUnvalidatedRequest,
     DataDownloadUnvalidatedResponse,
     DataDownloadWavRequest,
@@ -272,6 +278,72 @@ class DataEp:
         )
         return self._download_get(meta.url, meta.headers, on_progress)
 
+    def create_download_docling(
+        self, req: DataDownloadDoclingRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = self._t.post_json("/data/download/docling", body, DataDownloadDoclingResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    def download_docling(
+        self,
+        req: DataDownloadDoclingRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_docling()`.
+
+        Experimental: may change in any release.
+        """
+        meta = self._t.post_json(
+            "/data/download/docling", _strip_use_proxy(req), DataDownloadDoclingResponse
+        )
+        return self._download_get(meta.url, meta.headers, on_progress)
+
+    def create_download_markdown(
+        self, req: DataDownloadMarkdownRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = self._t.post_json("/data/download/markdown", body, DataDownloadMarkdownResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    def download_markdown(
+        self,
+        req: DataDownloadMarkdownRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_markdown()`.
+
+        Experimental: may change in any release.
+        """
+        meta = self._t.post_json(
+            "/data/download/markdown", _strip_use_proxy(req), DataDownloadMarkdownResponse
+        )
+        return self._download_get(meta.url, meta.headers, on_progress)
+
+    def create_download_text(
+        self, req: DataDownloadTextRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = self._t.post_json("/data/download/text", body, DataDownloadTextResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    def download_text(
+        self,
+        req: DataDownloadTextRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_text()`.
+
+        Experimental: may change in any release.
+        """
+        meta = self._t.post_json(
+            "/data/download/text", _strip_use_proxy(req), DataDownloadTextResponse
+        )
+        return self._download_get(meta.url, meta.headers, on_progress)
+
 
 class AsyncDataEp:
     def __init__(self, transport: AsyncTransport) -> None:
@@ -496,5 +568,71 @@ class AsyncDataEp:
             job_poll_path("/data/download/flac/%s", task.job_id),
             DataDownloadFlacResponse,
             request_options,
+        )
+        return await self._download_get(meta.url, meta.headers, on_progress)
+
+    async def create_download_docling(
+        self, req: DataDownloadDoclingRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = await self._t.post_json("/data/download/docling", body, DataDownloadDoclingResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    async def download_docling(
+        self,
+        req: DataDownloadDoclingRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_docling()`.
+
+        Experimental: may change in any release.
+        """
+        meta = await self._t.post_json(
+            "/data/download/docling", _strip_use_proxy(req), DataDownloadDoclingResponse
+        )
+        return await self._download_get(meta.url, meta.headers, on_progress)
+
+    async def create_download_markdown(
+        self, req: DataDownloadMarkdownRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = await self._t.post_json("/data/download/markdown", body, DataDownloadMarkdownResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    async def download_markdown(
+        self,
+        req: DataDownloadMarkdownRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_markdown()`.
+
+        Experimental: may change in any release.
+        """
+        meta = await self._t.post_json(
+            "/data/download/markdown", _strip_use_proxy(req), DataDownloadMarkdownResponse
+        )
+        return await self._download_get(meta.url, meta.headers, on_progress)
+
+    async def create_download_text(
+        self, req: DataDownloadTextRequest
+    ) -> CreateDownloadProxyResult:
+        """Experimental: may change in any release."""
+        body = req.model_copy(update={"use_proxy": True})
+        meta = await self._t.post_json("/data/download/text", body, DataDownloadTextResponse)
+        return CreateDownloadProxyResult(proxy_url=_require_proxy_url(meta.proxy_url, "download"))
+
+    async def download_text(
+        self,
+        req: DataDownloadTextRequest,
+        on_progress: Callable[[float], None] | None = None,
+    ) -> bytes:
+        """Download the result of `document.to_text()`.
+
+        Experimental: may change in any release.
+        """
+        meta = await self._t.post_json(
+            "/data/download/text", _strip_use_proxy(req), DataDownloadTextResponse
         )
         return await self._download_get(meta.url, meta.headers, on_progress)

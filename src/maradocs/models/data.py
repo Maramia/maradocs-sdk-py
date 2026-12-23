@@ -4,11 +4,14 @@ from pydantic import BaseModel, ConfigDict
 
 from maradocs.models.misc import (
     AudioHandle,
+    DoclingHandle,
     ImgHandle,
     JpegHandle,
+    MarkdownHandle,
     OdtHandle,
     PdfHandle,
     PngHandle,
+    TextHandle,
     UnvalidatedFileHandle,
     VideoHandle,
 )
@@ -217,6 +220,54 @@ class DataDownloadFlacRequest(BaseModel):
 
 
 class DataDownloadFlacResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    url: str
+    headers: dict[str, str]
+    proxy_url: str | None = None
+
+
+class DataDownloadDoclingRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    docling_handle: DoclingHandle
+    expires_in: int | None = None
+    use_proxy: bool | None = None
+
+
+class DataDownloadDoclingResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    url: str
+    headers: dict[str, str]
+    proxy_url: str | None = None
+
+
+class DataDownloadMarkdownRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    markdown_handle: MarkdownHandle
+    expires_in: int | None = None
+    use_proxy: bool | None = None
+
+
+class DataDownloadMarkdownResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    url: str
+    headers: dict[str, str]
+    proxy_url: str | None = None
+
+
+class DataDownloadTextRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    text_handle: TextHandle
+    expires_in: int | None = None
+    use_proxy: bool | None = None
+
+
+class DataDownloadTextResponse(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     url: str
